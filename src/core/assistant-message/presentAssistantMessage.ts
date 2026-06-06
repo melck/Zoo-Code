@@ -30,6 +30,7 @@ import { askFollowupQuestionTool } from "../tools/AskFollowupQuestionTool"
 import { switchModeTool } from "../tools/SwitchModeTool"
 import { attemptCompletionTool, AttemptCompletionCallbacks } from "../tools/AttemptCompletionTool"
 import { newTaskTool } from "../tools/NewTaskTool"
+import { updateTodoTool } from "../tools/UpdateTodoTool"
 import { updateTodoListTool } from "../tools/UpdateTodoListTool"
 import { runSlashCommandTool } from "../tools/RunSlashCommandTool"
 import { skillTool } from "../tools/SkillTool"
@@ -369,6 +370,8 @@ export async function presentAssistantMessage(cline: Task) {
 						return `[${block.name} for '${block.params.query}']`
 					case "read_command_output":
 						return `[${block.name} for '${block.params.artifact_id}']`
+					case "update_todo":
+						return `[${block.name} '${block.params.id}' to '${block.params.status}']`
 					case "update_todo_list":
 						return `[${block.name}]`
 					case "new_task": {
@@ -679,6 +682,13 @@ export async function presentAssistantMessage(cline: Task) {
 				case "write_to_file":
 					await checkpointSaveAndMark(cline)
 					await writeToFileTool.handle(cline, block as ToolUse<"write_to_file">, {
+						askApproval,
+						handleError,
+						pushToolResult,
+					})
+					break
+				case "update_todo":
+					await updateTodoTool.handle(cline, block as ToolUse<"update_todo">, {
 						askApproval,
 						handleError,
 						pushToolResult,

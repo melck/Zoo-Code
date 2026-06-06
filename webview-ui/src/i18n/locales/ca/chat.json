@@ -468,7 +468,8 @@
 	"todo": {
 		"partial": "{{completed}} de {{total}} tasques pendents fetes",
 		"complete": "{{total}} tasques pendents fetes",
-		"updated": "S'ha actualitzat la llista de tasques pendents",
+		"updatedList": "S'ha actualitzat la llista de tasques pendents",
+		"updated": "S'ha actualitzat una tasca pendent",
 		"completed": "Completat",
 		"started": "Iniciat"
 	},

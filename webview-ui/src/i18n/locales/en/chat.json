@@ -456,7 +456,8 @@
 	"todo": {
 		"partial": "{{completed}} of {{total}} to-dos done",
 		"complete": "{{total}} to-dos done",
-		"updated": "Updated the to-do list",
+		"updatedList": "The to-do list has been updated",
+		"updated": "A to-do has been updated",
 		"completed": "Completed",
 		"started": "Started"
 	},

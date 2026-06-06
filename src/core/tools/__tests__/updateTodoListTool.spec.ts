@@ -1,8 +1,142 @@
 import { describe, it, expect, beforeEach, vi } from "vitest"
-import { parseMarkdownChecklist } from "../UpdateTodoListTool"
+import { parseMarkdownChecklist, UpdateTodoListTool } from "../UpdateTodoListTool"
 import { TodoItem } from "@roo-code/types"
 
+vi.mock("../../prompts/responses", () => ({
+	formatResponse: {
+		toolResult: (msg: string) => msg,
+		toolError: (msg: string) => `Error: ${msg}`,
+	},
+}))
+
+function createCallbacks(approved = true) {
+	return {
+		pushToolResult: vi.fn(),
+		handleError: vi.fn(),
+		askApproval: vi.fn().mockResolvedValue(approved),
+	}
+}
+
+describe("UpdateTodoListTool", () => {
+	beforeEach(() => {
+		vi.clearAllMocks()
+	})
+
+	it("applies normalized todos directly after approval", async () => {
+		const task = {} as any
+		const callbacks = createCallbacks()
+		const tool = new UpdateTodoListTool()
+
+		await tool.execute(
+			{
+				todos: [
+					{ content: " First ", status: "pending" },
+					{ content: "Second", status: "in_progress" },
+				],
+			},
+			task,
+			callbacks,
+		)
+
+		expect(callbacks.askApproval).toHaveBeenCalledWith(
+			"tool",
+			JSON.stringify({
+				tool: "updateTodoList",
+				todos: [
+					{ id: "t1", content: "First", status: "pending" },
+					{ id: "t2", content: "Second", status: "in_progress" },
+				],
+			}),
+		)
+		expect(task.todoList).toEqual([
+			{ id: "t1", content: "First", status: "pending" },
+			{ id: "t2", content: "Second", status: "in_progress" },
+		])
+		expect(callbacks.pushToolResult).toHaveBeenCalledWith(expect.stringContaining("Todo list updated"))
+		expect(callbacks.handleError).not.toHaveBeenCalled()
+	})
+
+	it("rejects invalid statuses instead of converting to pending", async () => {
+		const task = {} as any
+		const callbacks = createCallbacks()
+		const tool = new UpdateTodoListTool()
+
+		await tool.execute({ todos: [{ content: "Bad", status: "blocked" as any }] }, task, callbacks)
+
+		expect(callbacks.handleError).toHaveBeenCalledWith(
+			"update todo list",
+			expect.objectContaining({ message: expect.stringContaining("invalid status") }),
+		)
+		expect(callbacks.askApproval).not.toHaveBeenCalled()
+		expect(task.todoList).toBeUndefined()
+	})
+
+	it("does not emit user_edit_todos after approval", async () => {
+		const task = { say: vi.fn() } as any
+		const callbacks = createCallbacks()
+		const tool = new UpdateTodoListTool()
+
+		await tool.execute({ todos: [{ content: "Task", status: "completed" }] }, task, callbacks)
+
+		expect(task.say).not.toHaveBeenCalled()
+		expect(task.todoList).toEqual([{ id: "t1", content: "Task", status: "completed" }])
+	})
+
+	it("rejects replacing an existing incomplete todo list without force", async () => {
+		const task = {
+			todoList: [{ id: "existing", content: "Existing task", status: "in_progress" }],
+		} as any
+		const callbacks = createCallbacks()
+		const tool = new UpdateTodoListTool()
+
+		await tool.execute({ todos: [{ content: "Replacement", status: "pending" }] }, task, callbacks)
+
+		expect(callbacks.pushToolResult).toHaveBeenCalledWith(expect.stringContaining("force: true"))
+		expect(callbacks.askApproval).not.toHaveBeenCalled()
+		expect(task.todoList).toEqual([{ id: "existing", content: "Existing task", status: "in_progress" }])
+	})
+
+	it("allows replacing an existing incomplete todo list with force", async () => {
+		const task = {
+			todoList: [{ id: "existing", content: "Existing task", status: "pending" }],
+		} as any
+		const callbacks = createCallbacks()
+		const tool = new UpdateTodoListTool()
+
+		await tool.execute({ todos: [{ content: "Replacement", status: "pending" }], force: true }, task, callbacks)
+
+		expect(callbacks.askApproval).toHaveBeenCalledWith(
+			"tool",
+			JSON.stringify({
+				tool: "updateTodoList",
+				todos: [{ id: "t1", content: "Replacement", status: "pending" }],
+				force: true,
+			}),
+		)
+		expect(task.todoList).toEqual([{ id: "t1", content: "Replacement", status: "pending" }])
+	})
+
+	it("allows replacing an existing fully completed todo list without force", async () => {
+		const task = {
+			todoList: [{ id: "existing", content: "Existing task", status: "completed" }],
+		} as any
+		const callbacks = createCallbacks()
+		const tool = new UpdateTodoListTool()
+
+		await tool.execute({ todos: [{ content: "Follow-up", status: "pending" }] }, task, callbacks)
+
+		expect(callbacks.askApproval).toHaveBeenCalled()
+		expect(task.todoList).toEqual([{ id: "t1", content: "Follow-up", status: "pending" }])
+	})
+})
+
 describe("parseMarkdownChecklist", () => {
+	it("is still available for new_task markdown handoff", () => {
+		expect(parseMarkdownChecklist("- [ ] Create child task")).toMatchObject([
+			{ content: "Create child task", status: "pending" },
+		])
+	})
+
 	describe("standard checkbox format (without dash prefix)", () => {
 		it("should parse pending tasks", () => {
 			const md = `[ ] Task 1
@@ -180,7 +314,7 @@ Just some text
 		})
 
 		it("should handle extra spaces", () => {
-			const md = `  [ ]   Task with spaces  
+			const md = `  [ ]   Task with spaces
 -  [ ]  Task with dash and spaces
   [x]  Completed with spaces
 -   [X]   Completed with dash and spaces`

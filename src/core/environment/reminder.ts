@@ -21,17 +21,17 @@ export function formatReminderSection(todoList?: TodoItem[]): string {
 		"",
 	]
 
-	lines.push("| # | Content | Status |")
+	lines.push("| Id | Content | Status |")
 	lines.push("|---|---------|--------|")
 	todoList.forEach((item, idx) => {
 		const escapedContent = item.content.replace(/\\/g, "\\\\").replace(/\|/g, "\\|")
-		lines.push(`| ${idx + 1} | ${escapedContent} | ${statusMap[item.status] || item.status} |`)
+		lines.push(`| t${idx + 1} | ${escapedContent} | ${statusMap[item.status] || item.status} |`)
 	})
 	lines.push("")
 
 	lines.push(
 		"",
-		"IMPORTANT: When task status changes, remember to call the `update_todo_list` tool to update your progress.",
+		"IMPORTANT: When task status changes, use `update_todo` to update individual items. When completing the current todo and starting the next one, use a single `update_todo` call with `start_next_id` instead of two separate turns. Call `update_todo_list` only for bulk restructuring (it regenerates all IDs).",
 		"",
 	)
 	return lines.join("\n")

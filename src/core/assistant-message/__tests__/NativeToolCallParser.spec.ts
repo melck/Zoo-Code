@@ -7,6 +7,57 @@ describe("NativeToolCallParser", () => {
 	})
 
 	describe("parseToolCall", () => {
+		describe("update_todo tool", () => {
+			it("should parse start_next_id for atomic completion and next start", () => {
+				const toolCall = {
+					id: "toolu_update_todo",
+					name: "update_todo" as const,
+					arguments: JSON.stringify({
+						id: "t1",
+						status: "completed",
+						start_next_id: "t2",
+					}),
+				}
+
+				const result = NativeToolCallParser.parseToolCall(toolCall)
+
+				expect(result).not.toBeNull()
+				expect(result?.type).toBe("tool_use")
+				if (result?.type === "tool_use") {
+					expect(result.params.start_next_id).toBe("t2")
+					expect(result.nativeArgs).toEqual({
+						id: "t1",
+						status: "completed",
+						start_next_id: "t2",
+					})
+				}
+			})
+		})
+
+		describe("update_todo_list tool", () => {
+			it("should parse force for intentional unfinished list replacement", () => {
+				const toolCall = {
+					id: "toolu_update_todo_list",
+					name: "update_todo_list" as const,
+					arguments: JSON.stringify({
+						todos: [{ content: "Replacement", status: "pending" }],
+						force: true,
+					}),
+				}
+
+				const result = NativeToolCallParser.parseToolCall(toolCall)
+
+				expect(result).not.toBeNull()
+				expect(result?.type).toBe("tool_use")
+				if (result?.type === "tool_use") {
+					expect(result.nativeArgs).toEqual({
+						todos: [{ content: "Replacement", status: "pending" }],
+						force: true,
+					})
+				}
+			})
+		})
+
 		describe("read_file tool", () => {
 			it("should parse minimal single-file read_file args", () => {
 				const toolCall = {

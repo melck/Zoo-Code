@@ -474,7 +474,8 @@
 	"todo": {
 		"partial": "{{completed}} dari {{total}} to-do selesai",
 		"complete": "{{total}} to-do selesai",
-		"updated": "Memperbarui daftar to-do",
+		"updatedList": "Daftar to-do telah diperbarui",
+		"updated": "Sebuah to-do telah diperbarui",
 		"completed": "Selesai",
 		"started": "Dimulai"
 	},

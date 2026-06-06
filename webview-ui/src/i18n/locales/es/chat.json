@@ -468,7 +468,8 @@
 	"todo": {
 		"partial": "{{completed}} de {{total}} tareas pendientes realizadas",
 		"complete": "{{total}} tareas pendientes realizadas",
-		"updated": "Se actualizó la lista de tareas pendientes",
+		"updatedList": "Se actualizó la lista de tareas pendientes",
+		"updated": "Se actualizó una tarea pendiente",
 		"completed": "Completado",
 		"started": "Iniciado"
 	},

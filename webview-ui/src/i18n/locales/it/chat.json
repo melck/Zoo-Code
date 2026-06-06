@@ -468,7 +468,8 @@
 	"todo": {
 		"partial": "{{completed}} di {{total}} cose da fare completate",
 		"complete": "{{total}} cose da fare completate",
-		"updated": "Aggiornata la lista delle cose da fare",
+		"updatedList": "La lista delle cose da fare è stata aggiornata",
+		"updated": "Una cosa da fare è stata aggiornata",
 		"completed": "Completato",
 		"started": "Iniziato"
 	},

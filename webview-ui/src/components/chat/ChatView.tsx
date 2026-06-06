@@ -1446,11 +1446,22 @@ const ChatViewComponent: React.ForwardRefRenderFunction<ChatViewRef, ChatViewPro
 							try {
 								tool = JSON.parse(messageOrGroup.text || "{}")
 							} catch (_) {
-								if (messageOrGroup.text?.includes("updateTodoList")) {
-									tool = { tool: "updateTodoList" }
+								const text = messageOrGroup.text || ""
+								if (
+									text.includes("updateTodoList") ||
+									text.includes("getTodoList") ||
+									text.includes("updateTodo")
+								) {
+									const order = ["updateTodoList", "getTodoList", "updateTodo"] as const
+									const matched = order.find((t) => text.includes(t))
+									if (matched) tool = { tool: matched }
 								}
 							}
-							return tool.tool === "updateTodoList" && enableButtons && !!primaryButtonText
+							const isTodoTool =
+								tool.tool === "updateTodoList" ||
+								tool.tool === "getTodoList" ||
+								tool.tool === "updateTodo"
+							return isTodoTool && enableButtons && !!primaryButtonText
 						})()
 					}
 					hasCheckpoint={hasCheckpoint}

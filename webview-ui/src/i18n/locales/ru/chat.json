@@ -469,7 +469,8 @@
 	"todo": {
 		"partial": "{{completed}} из {{total}} задач выполнено",
 		"complete": "{{total}} задач выполнено",
-		"updated": "Список задач обновлен",
+		"updatedList": "Список задач был обновлен",
+		"updated": "Задача была обновлена",
 		"completed": "Завершено",
 		"started": "Начато"
 	},

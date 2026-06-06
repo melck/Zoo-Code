@@ -142,7 +142,7 @@ export async function checkAutoApproval({
 			return { decision: "ask" }
 		}
 
-		if (tool.tool === "updateTodoList") {
+		if (["updateTodoList", "updateTodo"].includes(tool.tool)) {
 			return { decision: "approve" }
 		}
 

@@ -469,7 +469,8 @@
 	"todo": {
 		"partial": "{{completed}} trong tổng số {{total}} công việc đã hoàn thành",
 		"complete": "{{total}} công việc đã hoàn thành",
-		"updated": "Đã cập nhật danh sách công việc",
+		"updatedList": "Danh sách công việc đã được cập nhật",
+		"updated": "Một công việc đã được cập nhật",
 		"completed": "Đã hoàn thành",
 		"started": "Đã bắt đầu"
 	},

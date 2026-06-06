@@ -12,6 +12,8 @@ interface TodoItem {
 interface TodoChangeDisplayProps {
 	previousTodos: TodoItem[]
 	newTodos: TodoItem[]
+	title?: string
+	showAll?: boolean
 }
 
 function getTodoIcon(status: TodoStatus | null) {
@@ -25,14 +27,14 @@ function getTodoIcon(status: TodoStatus | null) {
 	}
 }
 
-export function TodoChangeDisplay({ previousTodos, newTodos }: TodoChangeDisplayProps) {
+export function TodoChangeDisplay({ previousTodos, newTodos, title, showAll = false }: TodoChangeDisplayProps) {
 	const isInitialState = previousTodos.length === 0
 
 	// Determine which todos to display
 	let todosToDisplay: TodoItem[]
 
-	if (isInitialState && newTodos.length > 0) {
-		// For initial state, show all todos in their original order
+	if ((showAll || isInitialState) && newTodos.length > 0) {
+		// For initial state or full-list updates, show all todos in their original order
 		todosToDisplay = newTodos
 	} else {
 		// For updates, only show changes (completed or started) in their original order
@@ -59,7 +61,7 @@ export function TodoChangeDisplay({ previousTodos, newTodos }: TodoChangeDisplay
 			<div className="flex items-center gap-2">
 				<ListChecks className="size-4 shrink-0" />
 				<span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-base font-semibold">
-					{t("chat:todo.updated")}
+					{title ?? t("chat:todo.updatedList")}
 				</span>
 			</div>
 

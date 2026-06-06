@@ -276,8 +276,9 @@ export function filterNativeToolsForMode(
 		allowedToolNames.delete("codebase_search")
 	}
 
-	// Conditionally exclude update_todo_list if disabled in settings
+	// Conditionally exclude todo tools if disabled in settings
 	if (settings?.todoListEnabled === false) {
+		allowedToolNames.delete("update_todo")
 		allowedToolNames.delete("update_todo_list")
 	}
 
@@ -370,7 +371,7 @@ export function isToolAllowedInMode(
 				codeIndexManager.isInitialized
 			)
 		}
-		if (toolName === "update_todo_list") {
+		if (toolName === "update_todo" || toolName === "update_todo_list") {
 			return settings?.todoListEnabled !== false
 		}
 		if (toolName === "generate_image") {

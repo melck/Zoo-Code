@@ -468,7 +468,8 @@
 	"todo": {
 		"partial": "{{total}}개의 할 일 중 {{completed}}개 완료",
 		"complete": "{{total}}개의 할 일 완료",
-		"updated": "할 일 목록을 업데이트했습니다",
+		"updatedList": "할 일 목록이 업데이트되었습니다",
+		"updated": "할 일이 업데이트되었습니다",
 		"completed": "완료됨",
 		"started": "시작됨"
 	},

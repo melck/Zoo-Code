@@ -468,7 +468,8 @@
 	"todo": {
 		"partial": "{{completed}} von {{total}} To-Dos erledigt",
 		"complete": "{{total}} To-Dos erledigt",
-		"updated": "Die To-Do-Liste wurde aktualisiert",
+		"updatedList": "Die To-Do-Liste wurde aktualisiert",
+		"updated": "Ein To-Do wurde aktualisiert",
 		"completed": "Abgeschlossen",
 		"started": "Gestartet"
 	},

@@ -547,10 +547,21 @@ export class NativeToolCallParser {
 				}
 				break
 
+			case "update_todo":
+				if (partialArgs.id !== undefined) {
+					nativeArgs = {
+						id: partialArgs.id,
+						status: partialArgs.status,
+						start_next_id: partialArgs.start_next_id,
+					}
+				}
+				break
+
 			case "update_todo_list":
 				if (partialArgs.todos !== undefined) {
 					nativeArgs = {
 						todos: partialArgs.todos,
+						force: this.coerceOptionalBoolean(partialArgs.force),
 					}
 				}
 				break
@@ -883,10 +894,21 @@ export class NativeToolCallParser {
 					}
 					break
 
+				case "update_todo":
+					if (args.id !== undefined) {
+						nativeArgs = {
+							id: args.id,
+							status: args.status,
+							start_next_id: args.start_next_id,
+						} as NativeArgsFor<TName>
+					}
+					break
+
 				case "update_todo_list":
 					if (args.todos !== undefined) {
 						nativeArgs = {
 							todos: args.todos,
+							force: this.coerceOptionalBoolean(args.force),
 						} as NativeArgsFor<TName>
 					}
 					break

@@ -78,7 +78,6 @@ import { getLMStudioModels } from "../../api/providers/fetchers/lmstudio"
 const ALLOWED_VSCODE_SETTINGS = new Set(["terminal.integrated.inheritEnv"])
 
 import { MarketplaceManager, MarketplaceItemType } from "../../services/marketplace"
-import { setPendingTodoList } from "../tools/UpdateTodoListTool"
 import {
 	handleListWorktrees,
 	handleCreateWorktree,
@@ -1816,14 +1815,6 @@ export const webviewMessageHandler = async (
 					error: errorMessage,
 					requestId: message.requestId,
 				})
-			}
-			break
-		}
-		case "updateTodoList": {
-			const payload = message.payload as { todos?: any[] }
-			const todos = payload?.todos
-			if (Array.isArray(todos)) {
-				await setPendingTodoList(todos)
 			}
 			break
 		}

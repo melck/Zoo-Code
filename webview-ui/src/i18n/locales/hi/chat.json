@@ -468,7 +468,8 @@
 	"todo": {
 		"partial": "{{total}} में से {{completed}} टू-डू हो गए",
 		"complete": "{{total}} टू-डू हो गए",
-		"updated": "टू-डू सूची अपडेट की गई",
+		"updatedList": "टू-डू सूची अपडेट की गई",
+		"updated": "एक टू-डू अपडेट किया गया",
 		"completed": "पूरा हुआ",
 		"started": "शुरू हुआ"
 	},

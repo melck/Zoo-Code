@@ -226,14 +226,11 @@ export function useMessageHandlers({ nonInteractive }: UseMessageHandlersOptions
 						// Extract structured toolData for rich rendering
 						toolData = extractToolData(toolInfo)
 
-						// Special handling for update_todo_list tool - extract todos
-						if (toolName === "update_todo_list" || toolName === "updateTodoList") {
-							const parsedTodos = parseTodosFromToolInfo(toolInfo)
-							if (parsedTodos && parsedTodos.length > 0) {
-								todos = parsedTodos
-								// Capture previous todos before updating global state
-								previousTodos = [...currentTodos]
-								setTodos(parsedTodos)
+						if (isTodoMutationTool(toolName)) {
+							previousTodos = [...currentTodos]
+							todos = applyTodoMutation(previousTodos, toolName, toolInfo)
+							if (todos) {
+								setTodos(todos)
 							}
 						}
 					} catch {
@@ -407,4 +404,29 @@ export function useMessageHandlers({ nonInteractive }: UseMessageHandlersOptions
 		pendingCommandRef,
 		firstTextMessageSkipped,
 	}
+}
+
+function isTodoMutationTool(toolName: string | undefined): boolean {
+	return toolName === "updateTodoList" || toolName === "update_todo_list" || toolName === "updateTodo"
+}
+
+function applyTodoMutation(
+	previousTodos: TodoItem[],
+	toolName: string | undefined,
+	toolInfo: Record<string, unknown>,
+): TodoItem[] | undefined {
+	if (toolName === "updateTodoList" || toolName === "update_todo_list") {
+		return parseTodosFromToolInfo(toolInfo) ?? undefined
+	}
+
+	if (toolName === "updateTodo") {
+		const id = toolInfo.id
+		const status = toolInfo.status
+		if (typeof id !== "string" || (status !== "pending" && status !== "in_progress" && status !== "completed")) {
+			return undefined
+		}
+		return previousTodos.map((todo) => (todo.id === id ? { ...todo, status } : todo))
+	}
+
+	return undefined
 }

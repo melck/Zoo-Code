@@ -56,6 +56,9 @@ export const toolParamNames = [
 	"start_line",
 	"end_line",
 	"todos",
+	"id",
+	"status",
+	"start_next_id",
 	"prompt",
 	"image",
 	// read_file parameters (native protocol)
@@ -113,7 +116,11 @@ export type NativeToolArgs = {
 	skill: { skill: string; args?: string }
 	search_files: { path: string; regex: string; file_pattern?: string | null }
 	switch_mode: { mode_slug: string; reason: string }
-	update_todo_list: { todos: string }
+	update_todo: { id: string; status: "in_progress" | "completed"; start_next_id?: string | null }
+	update_todo_list: {
+		todos: Array<{ content: string; status: "pending" | "in_progress" | "completed" }>
+		force?: boolean
+	}
 	use_mcp_tool: { server_name: string; tool_name: string; arguments?: Record<string, unknown> }
 	write_to_file: { path: string; content: string }
 	// Add more tools as they are migrated to native protocol
@@ -285,6 +292,7 @@ export const TOOL_DISPLAY_NAMES: Record<ToolName, string> = {
 	switch_mode: "switch modes",
 	new_task: "create new task",
 	codebase_search: "codebase search",
+	update_todo: "update todo status",
 	update_todo_list: "update todo list",
 	run_slash_command: "run slash command",
 	skill: "load skill",
@@ -319,6 +327,7 @@ export const ALWAYS_AVAILABLE_TOOLS: ToolName[] = [
 	"attempt_completion",
 	"switch_mode",
 	"new_task",
+	"update_todo",
 	"update_todo_list",
 	"run_slash_command",
 	"skill",

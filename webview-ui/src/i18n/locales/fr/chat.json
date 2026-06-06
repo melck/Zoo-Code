@@ -468,7 +468,8 @@
 	"todo": {
 		"partial": "{{completed}} sur {{total}} tâches terminées",
 		"complete": "{{total}} tâches terminées",
-		"updated": "La liste des tâches a été mise à jour",
+		"updatedList": "La liste des tâches a été mise à jour",
+		"updated": "La tâche a été mise à jour",
 		"completed": "Terminé",
 		"started": "Commencé"
 	},
